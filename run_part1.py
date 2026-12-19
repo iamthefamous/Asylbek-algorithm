@@ -1,4 +1,4 @@
-"""Part 1: run SQUEEZE on every benchmark of the slide table and write results/part1_results.csv.
+"""Part 1: run Greedy-DP on every benchmark of the slide table and write results/part1_results.csv.
 
 For a clique benchmark the slide's "Optimal MVC" is n - omega(DIMACS graph), i.e. the MVC of the
 DIMACS graph's complement, so the input graph G is always that complement. Files named
@@ -10,8 +10,8 @@ import csv
 import os
 from concurrent.futures import ProcessPoolExecutor
 
-from graph_io import hamming_graph, read_edge_list
-from mvc_solver import is_clique, is_independent_set, solve_mvc
+from graph_io import hamming_graph, is_clique, is_independent_set, read_edge_list
+from greedy_dp import greedy_cover, solve_mvc_dp
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Benchamarks")
 
@@ -53,7 +53,8 @@ BENCHMARKS = [
 
 COLUMNS = [
     "Benchmark", "|V|", "|E| (input G)", "Complemented", "Optimal MVC",
-    "MVC", "MIS", "MC", "Approx ratio (MVC/opt)", "Lower bound", "Proven optimal",
+    "Greedy MVC (baseline)", "Greedy ratio",
+    "MVC", "MIS", "MC", "Approx ratio (MVC/opt)", "Lower bound", "Proven optimal", "MC proven optimal",
     "Time MVC (s)", "Time to best (s)", "Time MC (s)",
 ]
 
@@ -69,17 +70,18 @@ def load_input_graph(source, complement, n):
     return graph.complement() if complement else graph
 
 
-def run_benchmark(row, time_limit, stall_steps, seed):
+def run_benchmark(row, time_limit):
     name, source, complement, n, optimum = row
     g = load_input_graph(source, complement, n)
+    greedy = len(greedy_cover(g))
 
-    mvc = solve_mvc(g, time_limit, stall_steps, seed)
+    mvc = solve_mvc_dp(g, time_limit)
     in_cover = set(mvc.cover)
     independent = [v for v in range(n) if v not in in_cover]
     assert is_independent_set(g, independent)
 
     g_bar = g.complement()
-    mvc_bar = solve_mvc(g_bar, time_limit, stall_steps, seed)  # MC(G) = n - MVC(G')
+    mvc_bar = solve_mvc_dp(g_bar, time_limit)  # MC(G) = n - MVC(G')
     in_cover_bar = set(mvc_bar.cover)
     clique = [v for v in range(n) if v not in in_cover_bar]
     assert is_clique(g, clique)
@@ -88,9 +90,11 @@ def run_benchmark(row, time_limit, stall_steps, seed):
         print(f"WARNING {name}: found cover {len(mvc.cover)} < listed optimum {optimum}; check the input graph")
     return {
         "Benchmark": name, "|V|": n, "|E| (input G)": g.m, "Complemented": "yes" if complement else "no",
-        "Optimal MVC": optimum, "MVC": len(mvc.cover), "MIS": len(independent), "MC": len(clique),
+        "Optimal MVC": optimum, "Greedy MVC (baseline)": greedy, "Greedy ratio": f"{greedy / optimum:.4f}",
+        "MVC": len(mvc.cover), "MIS": len(independent), "MC": len(clique),
         "Approx ratio (MVC/opt)": f"{len(mvc.cover) / optimum:.4f}",
         "Lower bound": mvc.lower_bound, "Proven optimal": "yes" if mvc.proven_optimal else "no",
+        "MC proven optimal": "yes" if mvc_bar.proven_optimal else "no",
         "Time MVC (s)": f"{mvc.seconds:.3f}", "Time to best (s)": f"{mvc.seconds_to_best:.3f}",
         "Time MC (s)": f"{mvc_bar.seconds:.3f}",
     }
@@ -99,21 +103,20 @@ def run_benchmark(row, time_limit, stall_steps, seed):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--time-limit", type=float, default=60.0, help="seconds per solver run")
-    parser.add_argument("--stall-steps", type=int, default=2_000_000, help="stop after this many steps without improvement")
-    parser.add_argument("--seed", type=int, default=1)
-    parser.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) // 2))
+    parser.add_argument("--workers", type=int, default=1, help="parallel benchmarks (1 keeps timings fair)")
     parser.add_argument("--only", nargs="*", help="benchmark names to run (default: all)")
     parser.add_argument("--out", default="results/part1_results.csv")
     args = parser.parse_args()
 
     rows = [b for b in BENCHMARKS if not args.only or b[0] in args.only]
     with ProcessPoolExecutor(args.workers) as pool:
-        futures = [pool.submit(run_benchmark, r, args.time_limit, args.stall_steps, args.seed) for r in rows]
+        futures = [pool.submit(run_benchmark, r, args.time_limit) for r in rows]
         results = []
         for f in futures:
             results.append(f.result())
             r = results[-1]
-            print(f"{r['Benchmark']:16s} n={r['|V|']:4d} opt={r['Optimal MVC']:4d} MVC={r['MVC']:4d} "
+            print(f"{r['Benchmark']:16s} n={r['|V|']:4d} opt={r['Optimal MVC']:4d} "
+                  f"greedy={r['Greedy MVC (baseline)']:4d} MVC={r['MVC']:4d} "
                   f"MIS={r['MIS']:4d} MC={r['MC']:4d} ratio={r['Approx ratio (MVC/opt)']} "
                   f"LB={r['Lower bound']:4d} proven={r['Proven optimal']:3s} t={r['Time MVC (s)']}s", flush=True)
 

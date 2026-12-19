@@ -56,3 +56,19 @@ def hamming_graph(bits, distance):
     """DIMACS hammingB-D: B-bit words, adjacent when their Hamming distance is at least D."""
     n = 1 << bits
     return Graph(n, [(u, v) for u in range(n) for v in range(u + 1, n) if (u ^ v).bit_count() >= distance])
+
+
+def is_vertex_cover(graph, vertices):
+    chosen = set(vertices)
+    return all(u in chosen or v in chosen for u, v in graph.edges)
+
+
+def is_independent_set(graph, vertices):
+    chosen = set(vertices)
+    return not any(u in chosen and v in chosen for u, v in graph.edges)
+
+
+def is_clique(graph, vertices):
+    vs = sorted(set(vertices))
+    present = set(graph.edges)
+    return all((vs[i], vs[j]) in present for i in range(len(vs)) for j in range(i + 1, len(vs)))

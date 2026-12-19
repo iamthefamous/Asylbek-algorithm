@@ -3,3 +3,4 @@ __pycache__/
 .venv/
 Benchamarks/
 Small Benchmark Instances/
+.playwright-mcp/
