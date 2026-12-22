@@ -2,14 +2,14 @@
 
 Course project, two parts:
 
-- **Part 1:** **Greedy-DP**, our own algorithm for **Minimum Vertex Cover (MVC)**. Maximum Independent Set (MIS) and Maximum Clique (MC) are obtained from it by reduction.
+- **Part 1:** the **Sakiev-Zhunusov algorithm**, our own algorithm for **Minimum Vertex Cover (MVC)**. Maximum Independent Set (MIS) and Maximum Clique (MC) are obtained from it by reduction.
 - **Part 2:** the Travelling Salesman Problem (TSP) with Nearest Neighbour, a Genetic Algorithm, Brute Force and Branch & Bound.
 
-**Presentation:** [`presentation/Greedy-DP_presentation.pptx`](presentation/Greedy-DP_presentation.pptx) (12 slides with speaker notes), also as [PDF](presentation/Greedy-DP_presentation.pdf). Rebuild it from the results CSVs with `node presentation/build_deck.js` (needs the `pptxgenjs` package).
+**Presentation:** [`presentation/Sakiev-Zhunusov_presentation.pptx`](presentation/Sakiev-Zhunusov_presentation.pptx) (12 slides with speaker notes), also as [PDF](presentation/Sakiev-Zhunusov_presentation.pdf). Rebuild it from the results CSVs with `node presentation/build_deck.js` (needs the `pptxgenjs` package).
 
 ---
 
-## Part 1: Greedy-DP, a Minimum Vertex Cover algorithm
+## Part 1: the Sakiev-Zhunusov algorithm for Minimum Vertex Cover
 
 ### The problem
 
@@ -32,13 +32,13 @@ Given a graph G = (V, E), a **vertex cover** is a set of vertices that touches e
    C' ── C           D ── D'
 ```
 
-Greedy-DP keeps the greedy as its first answer and then **corrects** it. Every greedy decision "put v in the cover" has exactly one alternative: "leave v out". In that case **all of v's neighbours** must be in the cover, or an edge at v would stay uncovered. This gives an exact recurrence:
+The Sakiev-Zhunusov algorithm keeps the greedy as its first answer and then **corrects** it. Every greedy decision "put v in the cover" has exactly one alternative: "leave v out". In that case **all of v's neighbours** must be in the cover, or an edge at v would stay uncovered. This gives an exact recurrence:
 
 ```
 MVC(R) = min( 1 + MVC(R − v),   |N(v)| + MVC(R − N[v]) )
 ```
 
-Here R is the set of remaining vertices, N(v) is v's neighbours, and N[v] is v plus its neighbours. Greedy always takes the left option; Greedy-DP also checks the right one.
+Here R is the set of remaining vertices, N(v) is v's neighbours, and N[v] is v plus its neighbours. Greedy always takes the left option; the Sakiev-Zhunusov algorithm also checks the right one.
 
 **Steps:**
 1. **Prepare the graph.** Complement it when the benchmark is stored as the original clique graph (see "Which graph each row uses" below).
@@ -138,7 +138,7 @@ flowchart TD
     J -- "time limit" --> Q["Best cover found so far"]
     P --> R["MVC = size of best<br/>MIS = n − MVC"]
     Q --> R
-    R --> S["Run Greedy-DP on the complement G'<br/>MC = n − MVC of G'"]
+    R --> S["Run Sakiev-Zhunusov on the complement G'<br/>MC = n − MVC of G'"]
     S --> T([Verify the sets, record times])
 ```
 
@@ -168,9 +168,9 @@ flowchart TD
 
 ### 04. Results
 
-Settings: 60 s time limit per run, one benchmark at a time on one 4.4 GHz core (`results/part1_results.csv`). Approximation ratio = MVC found / optimal MVC. MIS = n − MVC. MC = n − MVC(complement). A `*` on MC means that run hit the time limit, so the value is the best clique found rather than a proven maximum. "Greedy (baseline)" is the plain max-degree greedy alone, i.e. Greedy-DP without the DP correction.
+Settings: 60 s time limit per run, one benchmark at a time on one 4.4 GHz core (`results/part1_results.csv`). Approximation ratio = MVC found / optimal MVC. MIS = n − MVC. MC = n − MVC(complement). A `*` on MC means that run hit the time limit, so the value is the best clique found rather than a proven maximum. "Greedy (baseline)" is the plain max-degree greedy alone, i.e. the Sakiev-Zhunusov algorithm without the DP correction.
 
-| Benchmark | \|V\| | Optimal MVC | Greedy (baseline) | **Greedy-DP MVC** | MIS | MC | Ratio | Proven optimal | Time (s) | Time to best (s) |
+| Benchmark | \|V\| | Optimal MVC | Greedy (baseline) | **Sakiev-Zhunusov MVC** | MIS | MC | Ratio | Proven optimal | Time (s) | Time to best (s) |
 |---|---:|---:|---:|---:|---:|---:|---:|:---:|---:|---:|
 | johnson8-2-4 | 28 | 24 | 24 | **24** | 4 | 7 | 1.0000 | yes | 0.00 | 0.00 |
 | graph50-6 | 50 | 38 | 38 | **38** | 12 | 11 | 1.0000 | yes | 0.00 | 0.00 |
@@ -207,7 +207,7 @@ Settings: 60 s time limit per run, one benchmark at a time on one 4.4 GHz core (
 
 **Summary:**
 
-| Measure | Greedy alone | Greedy-DP |
+| Measure | Greedy alone | Sakiev-Zhunusov |
 |---|---|---|
 | Optimum found | 19 of 32 rows | **29 of 32** rows |
 | Proven optimal | (no proof) | **26** rows |

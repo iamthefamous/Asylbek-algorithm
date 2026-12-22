@@ -1,4 +1,4 @@
-"""Part 1: run Greedy-DP on every benchmark of the slide table and write results/part1_results.csv.
+"""Part 1: run the Sakiev-Zhunusov algorithm on every benchmark of the slide table and write results/part1_results.csv.
 
 For a clique benchmark the slide's "Optimal MVC" is n - omega(DIMACS graph), i.e. the MVC of the
 DIMACS graph's complement, so the input graph G is always that complement. Files named

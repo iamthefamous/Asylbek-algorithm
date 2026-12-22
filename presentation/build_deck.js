@@ -1,11 +1,11 @@
-// Builds Greedy-DP_presentation.pptx from results/part1_results.csv and results/part2_results.csv.
+// Builds Sakiev-Zhunusov_presentation.pptx from results/part1_results.csv and results/part2_results.csv.
 // Run: node presentation/build_deck.js   (needs the pptxgenjs package)
 const fs = require("fs");
 const path = require("path");
 const pptxgen = require("pptxgenjs");
 
 const ROOT = path.join(__dirname, "..");
-const OUT = path.join(__dirname, "Greedy-DP_presentation.pptx");
+const OUT = path.join(__dirname, "Sakiev-Zhunusov_presentation.pptx");
 
 const INK = "1E2B2B", DARK = "0F3D3E", CARD = "E6EFED", AMBER = "F2A900", TEAL = "1F7A6E",
   RUST = "C4572C", GREY = "5E7472", EDGE = "AFC4C0", GREEN = "2F8A57", WHITE = "FFFFFF",
@@ -43,7 +43,7 @@ const P2 = {
 const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE";
 pres.author = "Asylbek Zhunusov, Emir Sakiev";
-pres.title = "Greedy-DP: making greedy exact for Minimum Vertex Cover";
+pres.title = "The Sakiev-Zhunusov algorithm: making greedy exact for Minimum Vertex Cover";
 pres.theme = { headFontFace: HEAD, bodyFontFace: BODY };
 
 pres.defineSlideMaster({ title: "DARK", background: { color: DARK } });
@@ -52,7 +52,7 @@ pres.defineSlideMaster({
   background: { color: WHITE },
   objects: [
     { placeholder: { options: { name: "title", type: "title", x: 0.6, y: 0.35, w: 12.1, h: 0.9, fontFace: HEAD, fontSize: 36, bold: true, color: DARK, align: "left", valign: "middle", margin: 0 }, text: "" } },
-    { text: { text: "Greedy-DP · Minimum Vertex Cover and TSP", options: { x: 0.6, y: 7.0, w: 6, h: 0.3, fontFace: BODY, fontSize: 10, color: GREY, margin: 0 } } },
+    { text: { text: "Sakiev-Zhunusov algorithm · Minimum Vertex Cover and TSP", options: { x: 0.6, y: 7.0, w: 6, h: 0.3, fontFace: BODY, fontSize: 10, color: GREY, margin: 0 } } },
   ],
   slideNumber: { x: 12.1, y: 7.0, w: 0.6, h: 0.3, fontFace: BODY, fontSize: 10, color: GREY, align: "right" },
 });
@@ -122,18 +122,18 @@ function table(slide, header, rows, o) {
     const on = "bde".includes(k);
     s.addShape(pres.shapes.OVAL, { x: cx - 0.21, y: cy - 0.21, w: 0.42, h: 0.42, fill: { color: on ? AMBER : DARK }, line: { color: on ? AMBER : CARD, width: 2 } });
   }
-  text(s, "Greedy-DP: making greedy exact for Minimum Vertex Cover", { x: 0.8, y: 2.1, w: 8.4, h: 1.8, fontFace: HEAD, fontSize: 40, bold: true, color: WHITE, valign: "bottom" });
+  text(s, "The Sakiev-Zhunusov algorithm: making greedy exact for Minimum Vertex Cover", { x: 0.8, y: 1.3, w: 8.4, h: 2.6, fontFace: HEAD, fontSize: 40, bold: true, color: WHITE, valign: "bottom" });
   text(s, [
     { text: "Our own algorithm for MVC, MIS and MC on DIMACS benchmarks, plus four classic TSP algorithms", options: { breakLine: true, paraSpaceAfter: 6 } },
     { text: "Asylbek Zhunusov, Emir Sakiev · December 2026" },
   ], { x: 0.8, y: 4.1, w: 8.4, h: 1.5, fontSize: 20, color: CARD });
-  s.addNotes("Two parts: Part 1 is our own algorithm, Greedy-DP, for Minimum Vertex Cover; MIS and Maximum Clique follow by reduction. Part 2 compares four TSP algorithms. The small graph shows a vertex cover: the amber vertices touch every edge.");
+  s.addNotes("Two parts: Part 1 is our own algorithm for Minimum Vertex Cover, the Sakiev-Zhunusov algorithm; MIS and Maximum Clique follow by reduction. Part 2 compares four TSP algorithms. The small graph shows a vertex cover: the amber vertices touch every edge.");
 }
 
 // 2. Problem and reductions
 {
-  pres.addSection({ title: "Part 1 · Greedy-DP" });
-  const s = contentSlide("Vertex Cover: one algorithm, three problems", "Part 1 · Greedy-DP");
+  pres.addSection({ title: "Part 1 · Sakiev-Zhunusov" });
+  const s = contentSlide("Vertex Cover: one algorithm, three problems", "Part 1 · Sakiev-Zhunusov");
   const n = { 1: [2.55, 1.75], 2: [3.6, 2.5], 3: [3.2, 3.65], 4: [1.9, 3.65], 5: [1.5, 2.5] };
   graph(s, n, [["1", "2"], ["2", "3"], ["3", "4"], ["4", "5"], ["5", "1"]], ["1", "3", "4"], 0.5, 13);
   text(s, "Amber vertices {1, 3, 4} touch all 5 edges: a cover of size 3, and no cover of size 2 exists", { x: 0.7, y: 4.05, w: 3.8, h: 0.6, fontSize: 12, color: GREY });
@@ -166,11 +166,11 @@ function table(slide, header, rows, o) {
 
 // 3. Greedy trap and the recurrence
 {
-  const s = contentSlide("Greedy can fail, so each choice gets one alternative", "Part 1 · Greedy-DP");
+  const s = contentSlide("Greedy can fail, so each choice gets one alternative", "Part 1 · Sakiev-Zhunusov");
   card(s, 0.6, 1.4, 12.1, 0.85, DARK);
   text(s, "MVC(R) = min( 1 + MVC(R − v),   |N(v)| + MVC(R − N[v]) )", { x: 0.9, y: 1.4, w: 11.5, h: 0.85, fontFace: HEAD, fontSize: 26, bold: true, color: WHITE, align: "center", valign: "middle" });
   text(s, "Greedy takes the busiest vertex", { x: 0.6, y: 2.5, w: 5.8, h: 0.35, fontSize: 16, bold: true, color: DARK });
-  text(s, "Greedy-DP also tries its one alternative", { x: 6.9, y: 2.5, w: 5.8, h: 0.35, fontSize: 16, bold: true, color: DARK });
+  text(s, "Sakiev-Zhunusov also tries the one alternative", { x: 6.9, y: 2.5, w: 5.8, h: 0.35, fontSize: 16, bold: true, color: DARK });
   const trap = (ox) => {
     const k = 0.5, at = (x, y) => [ox + x * k, 3.2 + y * k];
     return { "A′": at(0, 0), A: at(1.2, 0), X: at(2.4, 1.1), B: at(3.6, 0), "B′": at(4.8, 0), "C′": at(0, 2.2), C: at(1.2, 2.2), D: at(3.6, 2.2), "D′": at(4.8, 2.2) };
@@ -188,12 +188,12 @@ function table(slide, header, rows, o) {
   option(6.9, "Option A: the greedy choice", "v goes into the cover. Solve the rest without v, with a budget of one less.", "Budget: k − 1");
   option(9.95, "Option B: the correction", "v stays out, so every neighbour of v must go in, or an edge at v stays uncovered.", "Budget: k − deg(v)");
   text(s, "R = remaining vertices, N(v) = neighbours of v, N[v] = v and its neighbours", { x: 0.6, y: 6.4, w: 12.1, h: 0.35, fontSize: 12, color: GREY });
-  s.addNotes("Greedy alone is not enough. X looks like the best choice because it has the most edges, but taking it forces four more vertices; greedy never reconsiders a decision. The fix: for any vertex v there are only two possibilities. Either v is in the cover, or it is not, and then all its neighbours are. Greedy always takes option A. Greedy-DP also checks option B and keeps the smaller answer, which is what makes it exact. In the trap graph, option B for X gives A, B, C, D.");
+  s.addNotes("Greedy alone is not enough. X looks like the best choice because it has the most edges, but taking it forces four more vertices; greedy never reconsiders a decision. The fix: for any vertex v there are only two possibilities. Either v is in the cover, or it is not, and then all its neighbours are. Greedy always takes option A. The Sakiev-Zhunusov algorithm also checks option B and keeps the smaller answer, which is what makes it exact. In the trap graph, option B for X gives A, B, C, D.");
 }
 
 // 4. Six steps and HAS_COVER
 {
-  const s = contentSlide("Greedy-DP: six steps, and the DP question inside", "Part 1 · Greedy-DP");
+  const s = contentSlide("Sakiev-Zhunusov: six steps and the DP question inside", "Part 1 · Sakiev-Zhunusov");
   const steps = [
     ["Greedy start", "Take the vertex with the most edges until none are left. This first answer is best."],
     ["Reduce", "Drop isolated vertices. Take a vertex that dominates a neighbour (incl. the leaf rule)."],
@@ -239,7 +239,7 @@ function table(slide, header, rows, o) {
 
 // 5. Pseudocode
 {
-  const s = contentSlide("Pseudocode: main loop and HAS_COVER", "Part 1 · Greedy-DP");
+  const s = contentSlide("Pseudocode: main loop and HAS_COVER", "Part 1 · Sakiev-Zhunusov");
   const code = (lines) => lines.flatMap((ln, i) => {
     const brk = i < lines.length - 1;
     const at = ln.indexOf("#");
@@ -304,7 +304,7 @@ function table(slide, header, rows, o) {
 
 // 6. Flowchart
 {
-  const s = contentSlide("Flowchart: overall process", "Part 1 · Greedy-DP");
+  const s = contentSlide("Flowchart: overall process", "Part 1 · Sakiev-Zhunusov");
   const box = (x, y, w, h, t, fill = CARD, color = INK, bold = false) => {
     card(s, x, y, w, h, fill);
     text(s, t, { x: x + 0.1, y, w: w - 0.2, h, fontSize: 13, color, bold, align: "center", valign: "middle" });
@@ -345,7 +345,7 @@ function table(slide, header, rows, o) {
 
 // 7. Worked example, correctness, complexity
 {
-  const s = contentSlide("Worked example, correctness and complexity", "Part 1 · Greedy-DP");
+  const s = contentSlide("Worked example, correctness and complexity", "Part 1 · Sakiev-Zhunusov");
   const n = { 1: [2.1, 1.8], 2: [3.15, 2.55], 3: [2.75, 3.75], 4: [1.45, 3.75], 5: [1.05, 2.55] };
   graph(s, n, [["1", "2"], ["2", "3"], ["3", "4"], ["4", "5"], ["5", "1"]], [], 0.45, 12);
   text(s, [{ text: "Greedy gives 3 vertices. ", options: { bold: true } }, { text: "Cliques {1,2}, {3,4}, {5} give a lower bound of 5 − 3 = 2, so we ask: is there a cover of size 2?" }], { x: 0.6, y: 4.25, w: 3.1, h: 1.6, fontSize: 13 });
@@ -383,7 +383,7 @@ function table(slide, header, rows, o) {
 
 // 8. Results summary
 {
-  const s = contentSlide(`Results: optimal on ${P1.optimal} of ${P1.total} benchmarks`, "Part 1 · Greedy-DP");
+  const s = contentSlide(`Results: optimal on ${P1.optimal} of ${P1.total} benchmarks`, "Part 1 · Sakiev-Zhunusov");
   stat(s, 0.6, 1.5, 3.9, `${P1.optimal}/${P1.total}`, `benchmarks solved optimally (greedy alone: ${P1.greedyOptimal}/${P1.total})`, 54, 14);
   stat(s, 0.6, 3.25, 3.9, String(P1.proven), "of them proven optimal by the algorithm itself", 54, 14);
   stat(s, 0.6, 5.0, 3.9, P1.ratio, `mean approximation ratio (greedy alone: ${P1.greedyRatio})`, 54, 14);
@@ -391,7 +391,7 @@ function table(slide, header, rows, o) {
     .map((r) => ({ name: r.Benchmark, greedy: r["Greedy MVC (baseline)"] - r["Optimal MVC"], dp: r.MVC - r["Optimal MVC"] }))
     .sort((a, b) => a.greedy - b.greedy);
   s.addChart(pres.charts.BAR, [
-    { name: "Greedy-DP", labels: gap.map((g) => g.name), values: gap.map((g) => g.dp) },
+    { name: "Sakiev-Zhunusov", labels: gap.map((g) => g.name), values: gap.map((g) => g.dp) },
     { name: "Plain greedy", labels: gap.map((g) => g.name), values: gap.map((g) => g.greedy) },
   ], {
     x: 4.8, y: 1.4, w: 7.9, h: 5.4, barDir: "bar", barGrouping: "clustered", barGapWidthPct: 40,
@@ -402,25 +402,25 @@ function table(slide, header, rows, o) {
     catAxisLabelFontFace: BODY, valAxisLabelFontFace: BODY, valGridLine: { color: RULE, size: 0.5 }, catGridLine: { style: "none" },
     valAxisMinVal: 0, valAxisMajorUnit: 2,
   });
-  s.addNotes(`With a 60 second limit per graph, Greedy-DP reaches the known optimum on ${P1.optimal} of ${P1.total} benchmarks and proves optimality itself on ${P1.proven}. The chart shows the rows where plain greedy is not optimal: the DP correction removes almost all of the gap. The three misses are the densest clique instances, where the exact search runs out of time.`);
+  s.addNotes(`With a 60 second limit per graph, the Sakiev-Zhunusov algorithm reaches the known optimum on ${P1.optimal} of ${P1.total} benchmarks and proves optimality itself on ${P1.proven}. The chart shows the rows where plain greedy is not optimal: the DP correction removes almost all of the gap. The three misses are the densest clique instances, where the exact search runs out of time.`);
 }
 
 // 9. Full MVC table
 {
-  const s = contentSlide(`All ${P1.total} benchmarks: MVC, MIS and MC`, "Part 1 · Greedy-DP");
-  const header = ["Benchmark", "|V|", "Optimal MVC", "Greedy", "Greedy-DP", "MIS", "MC", "Ratio", "Proven", "Time (s)"];
+  const s = contentSlide(`All ${P1.total} benchmarks: MVC, MIS and MC`, "Part 1 · Sakiev-Zhunusov");
+  const header = ["Benchmark", "|V|", "Optimal MVC", "Greedy", "Sakiev-Zhunusov", "MIS", "MC", "Ratio", "Proven", "Time (s)"];
   const rows = mvc.map((r) => ({
     highlight: !isOptimal(r),
     cells: [r.Benchmark, r["|V|"], r["Optimal MVC"], r["Greedy MVC (baseline)"], r.MVC, r.MIS,
       r.MC + (r["MC proven optimal"] === "yes" ? "" : "*"), r["Approx ratio (MVC/opt)"], r["Proven optimal"], (+r["Time MVC (s)"]).toFixed(2)],
   }));
   const half = Math.ceil(rows.length / 2);
-  const colW = [1.22, 0.4, 0.62, 0.56, 0.64, 0.42, 0.45, 0.6, 0.56, 0.48];
+  const colW = [1.13, 0.4, 0.62, 0.56, 0.78, 0.42, 0.45, 0.55, 0.56, 0.48];
   const rowH = [0.42, ...Array(half).fill(0.28)];
   table(s, header, rows.slice(0, half), { x: 0.6, y: 1.35, w: 5.95, colW, rowH, fontSize: 10 });
   table(s, header, rows.slice(half), { x: 6.75, y: 1.35, w: 5.95, colW, rowH, fontSize: 10 });
-  text(s, "Highlighted: below the optimum within 60 s.   * MC: best clique found within 60 s, not proven.   Time: one run of Greedy-DP for MVC on one 4.4 GHz core.   hamming6-2, 6-4 and 8-2 were generated from the DIMACS definition; the generator reproduces hamming8-4 exactly.", { x: 0.6, y: 6.32, w: 12.1, h: 0.55, fontSize: 11, color: GREY });
-  s.addNotes("The full benchmark table, for reference; point at the highlighted rows rather than reading it. Greedy is the plain greedy alone; Greedy-DP is the full algorithm. MIS is n minus MVC; MC comes from a second run on the complement. Times of 60 seconds mean the run hit the time limit and returned its best cover; the three highlighted rows are within one to three vertices of the optimum.");
+  text(s, "Highlighted: below the optimum within 60 s.   * MC: best clique found within 60 s, not proven.   Time: one run of the Sakiev-Zhunusov algorithm for MVC on one 4.4 GHz core.   hamming6-2, 6-4 and 8-2 were generated from the DIMACS definition; the generator reproduces hamming8-4 exactly.", { x: 0.6, y: 6.32, w: 12.1, h: 0.55, fontSize: 11, color: GREY });
+  s.addNotes("The full benchmark table, for reference; point at the highlighted rows rather than reading it. Greedy is the plain greedy alone; Sakiev-Zhunusov is our full algorithm. MIS is n minus MVC; MC comes from a second run on the complement. Times of 60 seconds mean the run hit the time limit and returned its best cover; the three highlighted rows are within one to three vertices of the optimum.");
 }
 
 // 10. TSP algorithms and findings

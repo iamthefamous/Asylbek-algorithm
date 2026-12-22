@@ -1,10 +1,10 @@
-"""Greedy-DP: max-degree greedy made exact by a memoized recurrence.
+"""Sakiev-Zhunusov algorithm: max-degree greedy made exact by a memoized recurrence.
 
 For any vertex v, either v is in the cover, or v is not and then all of its neighbours are:
 
     MVC(R) = min( 1 + MVC(R - v),  deg(v) + MVC(R - N[v]) )
 
-The plain greedy always takes the first option for the vertex of highest degree. Greedy-DP starts from
+The plain greedy always takes the first option for the vertex of highest degree. The Sakiev-Zhunusov algorithm starts from
 the greedy cover and then asks "is there a cover with one vertex fewer?" until the answer is no
 (proven optimal) or time runs out (best cover so far). Each question is answered by the recurrence,
 evaluated depth-first with the greedy option first, with:
@@ -76,7 +76,7 @@ def solve_mvc_dp(graph, time_limit=60.0):
 
     cover = sorted(best)
     if not is_vertex_cover(graph, cover):
-        raise AssertionError("Greedy-DP returned a set that is not a vertex cover")
+        raise AssertionError("The Sakiev-Zhunusov algorithm returned a set that is not a vertex cover")
     return MVCResult(
         cover=cover,
         lower_bound=len(cover) if proven else lower_bound,
