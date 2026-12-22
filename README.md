@@ -5,7 +5,7 @@ Course project, two parts:
 - **Part 1:** **Greedy-DP**, our own algorithm for **Minimum Vertex Cover (MVC)**. Maximum Independent Set (MIS) and Maximum Clique (MC) are obtained from it by reduction.
 - **Part 2:** the Travelling Salesman Problem (TSP) with Nearest Neighbour, a Genetic Algorithm, Brute Force and Branch & Bound.
 
-**Presentation:** [`presentation/Greedy-DP_presentation.pptx`](presentation/Greedy-DP_presentation.pptx) (21 slides with speaker notes), also as [PDF](presentation/Greedy-DP_presentation.pdf).
+**Presentation:** [`presentation/Greedy-DP_presentation.pptx`](presentation/Greedy-DP_presentation.pptx) (12 slides with speaker notes), also as [PDF](presentation/Greedy-DP_presentation.pdf). Rebuild it from the results CSVs with `node presentation/build_deck.js` (needs the `pptxgenjs` package).
 
 ---
 
